@@ -78,7 +78,7 @@ export const cinematicPhaseSchema = z
     endMs: timeSchema,
   })
   .refine((phase) => phase.startMs < phase.endMs, {
-    message: "Phase startMs must be before endMs",
+    error: "Phase startMs must be before endMs",
     path: ["endMs"],
   })
   .readonly();

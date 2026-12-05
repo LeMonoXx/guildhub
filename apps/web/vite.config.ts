@@ -1,6 +1,7 @@
 import { createReadStream, existsSync } from "node:fs";
 import { extname, relative, resolve } from "node:path";
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vitest/config";
 
 const contentTypes: Record<string, string> = {
@@ -57,7 +58,8 @@ const assetRoot =
 
 export default defineConfig({
   plugins: [
-    react({ babel: { plugins: ["babel-plugin-react-compiler"] } }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
     ...(assetRoot ? [localAssets(assetRoot)] : []),
   ],
   publicDir: "test-fixtures",

@@ -26,7 +26,8 @@ The proxy sends the whole hostname to the `web` container. Caddy in that contain
 | --------------- | --------------------------------------------------------------------------------------- |
 | `/api`, `/auth` | API container                                                                           |
 | `/assets`       | asset volume: immutable cache; bosses and maps revalidate; a missing file is not cached |
-| everything else | web assets                                                                              |
+| `/static`       | hashed web bundles: immutable cache                                                     |
+| everything else | web app pages: revalidate, so a deploy shows at once                                    |
 
 One hostname is required. The session cookie is `SameSite=Lax` and has no `Domain`, and the web app calls the API on the same origin. A split like `api.example.com` plus `www.example.com` breaks that. TLS for that hostname is the proxy's certificate, the one it already uses for the other sites. GuildHub stores no certificate and runs no ACME client.
 

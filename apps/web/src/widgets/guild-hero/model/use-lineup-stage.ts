@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import type { FrameDecorator } from "../../../shared/cinematic";
+import { ActorPositions } from "./actor-positions";
 import { arrangeTroop } from "./arrange-troop";
 import { buildLineupScene } from "./build-lineup-scene";
 import { LineupChoreography } from "./lineup-choreography";
@@ -57,9 +58,15 @@ export const useLineupStage = (members: readonly FeaturedMember[]) => {
   const scene = useMemo(() => buildLineupScene(cast), [cast]);
   const choreography = useMemo(() => new LineupChoreography(places), [places]);
   const framing = useMemo(() => new LineupFraming(places), [places]);
+  const positions = useMemo(() => new ActorPositions(), []);
   const decorators = useMemo<readonly FrameDecorator[]>(
-    () => [choreography, framing],
-    [choreography, framing],
+    () => [choreography, framing, positions],
+    [choreography, framing, positions],
+  );
+  const drawnAt = useSyncExternalStore(
+    positions.subscribe,
+    positions.snapshot,
+    positions.snapshot,
   );
   const assembled = useSyncExternalStore(
     choreography.subscribe,
@@ -89,6 +96,7 @@ export const useLineupStage = (members: readonly FeaturedMember[]) => {
     assembled,
     selected,
     plan,
+    drawnAt,
     toggle,
   };
 };

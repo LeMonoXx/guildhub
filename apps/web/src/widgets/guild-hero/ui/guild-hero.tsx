@@ -91,6 +91,7 @@ export function GuildHero({
             places={lineup.places}
             bakes={lineup.bakes}
             plan={lineup.plan}
+            drawnAt={lineup.drawnAt}
             selected={lineup.selected}
             assembled={lineup.assembled}
             size={size}

@@ -10,6 +10,7 @@ import {
   placeOnStage,
   StageProjection,
   type CameraPose,
+  type Pose,
   type StageBox,
 } from "../model/stage-view";
 import { silhouetteAt, type TroopPlace } from "../model/troop-place";
@@ -21,6 +22,8 @@ interface HeroStageOverlayProps {
   /** Members whose model is still being baked, and how far it is. */
   readonly bakes: ReadonlyMap<string, CharacterModelBake | undefined>;
   readonly plan: StagePlan;
+  /** Where the renderer last drew each actor; the plan only fills gaps. */
+  readonly drawnAt: ReadonlyMap<string, Pose>;
   readonly selected: string | undefined;
   readonly assembled: boolean;
   /** The stage's size and the camera framed for it. */
@@ -36,13 +39,13 @@ interface HeroStageOverlayProps {
 
 interface Spot {
   readonly place: TroopPlace;
+  readonly at: Pose;
   readonly box: StageBox;
 }
 
 const percent = (fraction: number) => `${String(fraction * 100)}%`;
 /** Closer rows sit on top so the one in front wins the hover. */
-const depthLayer = (place: TroopPlace, plan: StagePlan) =>
-  Math.round(plan.targetOf(place.member.slug).z * 100) + 1000;
+const depthLayer = (at: Pose) => Math.round(at.z * 100) + 1000;
 
 const pixels = (value: number) => `${String(Math.round(value))}px`;
 
@@ -64,6 +67,7 @@ export function HeroStageOverlay({
   places,
   bakes,
   plan,
+  drawnAt,
   selected,
   assembled,
   size,
@@ -79,15 +83,15 @@ export function HeroStageOverlay({
     () => new StageProjection(aspect / share, camera),
     [aspect, camera, share],
   );
-  const spots: readonly Spot[] = places.map((place) => ({
-    place,
-    box: aimBox(
-      placeOnStage(
-        projection.box(silhouetteAt(place, plan.targetOf(place.member.slug))),
-        share,
-      ),
-    ),
-  }));
+  const spots: readonly Spot[] = places.map((place) => {
+    const at =
+      drawnAt.get(place.member.slug) ?? plan.targetOf(place.member.slug);
+    return {
+      place,
+      at,
+      box: aimBox(placeOnStage(projection.box(silhouetteAt(place, at)), share)),
+    };
+  });
   const focused = spots.find(
     (spot) => spot.place.member.slug === (hovered ?? selected),
   );
@@ -116,7 +120,7 @@ export function HeroStageOverlay({
       }}
     >
       <div className="hero-spotlight" aria-hidden="true" />
-      {spots.map(({ place, box }) => {
+      {spots.map(({ place, at, box }) => {
         const slug = place.member.slug;
         const waiting = bakes.has(slug);
         const status = waiting ? bakeStatus(bakes.get(slug), t) : undefined;
@@ -136,7 +140,7 @@ export function HeroStageOverlay({
                 top: percent(box.top),
                 width: percent(box.width),
                 height: percent(box.height),
-                zIndex: depthLayer(place, plan),
+                zIndex: depthLayer(at),
                 "--member-class": wowClassColorVar(place.member.classId),
               } as CSSProperties
             }

@@ -118,7 +118,10 @@ describe("mapCharacterProfile", () => {
       fallbackLevel: 1,
       iconUrl: (id) => `/api/icons/${String(id)}`,
       itemIcons: new Map(),
-      achievementInfo: new Map([[62012, { iconId: 136240, details }]]),
+      achievementInfo: new Map([
+        [62012, { iconId: 136240, details, accountWide: false }],
+        [61994, { accountWide: false }],
+      ]),
       raw: {
         achievements: {
           achievements: [
@@ -153,7 +156,11 @@ describe("mapCharacterProfile", () => {
       fallbackLevel: 1,
       iconUrl: (id) => `/api/icons/${String(id)}`,
       itemIcons: new Map(),
-      achievementInfo: new Map([[62029, { accountWide: true }]]),
+      achievementInfo: new Map([
+        [781, { accountWide: false }],
+        [62029, { accountWide: true }],
+        [61994, { accountWide: false }],
+      ]),
       raw: {
         achievements: {
           achievements: [
@@ -175,8 +182,13 @@ describe("mapCharacterProfile", () => {
               criteria: { is_completed: true },
               completed_timestamp: 1794609000000,
             },
+            {
+              achievement: { id: 61502, name: "Novice Druid" },
+              criteria: { is_completed: true },
+              completed_timestamp: 1795610700000,
+            },
           ],
-          total_quantity: 3,
+          total_quantity: 4,
           recent_events: [
             {
               achievement: { id: 781, name: "Explore Stranglethorn Vale" },

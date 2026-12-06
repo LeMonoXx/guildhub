@@ -26,7 +26,7 @@ const CRITERIA_LIMIT = 8;
 export interface AchievementInfo {
   readonly iconId?: number;
   readonly details?: AchievementDetails;
-  readonly accountWide?: boolean;
+  readonly accountWide: boolean;
 }
 
 /**
@@ -55,9 +55,7 @@ export class BattleNetAchievementCatalog {
       this.known.set(id, {
         ...optional("iconId", iconIdOf(media.body)),
         ...optional("details", detailsOf(achievement.body)),
-        ...(rec(achievement.body).is_account_wide === true
-          ? { accountWide: true }
-          : {}),
+        accountWide: rec(achievement.body).is_account_wide === true,
       });
     });
     return new Map(

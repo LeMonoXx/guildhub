@@ -44,17 +44,20 @@ export function mapAchievements(
         label,
         completed,
         at: isoFromMillis(record.completed_timestamp),
-        accountWide: achievementInfo?.get(id)?.accountWide === true,
+        accountWide: achievementInfo?.get(id)?.accountWide,
       },
     ];
   });
   // Forever stamps what anyone on the account earned onto every character of
   // it, and counts it in their totals and recent events. Only the
   // character's own criteria show whether it earned it, and an account-wide
-  // achievement belongs to no single character.
+  // achievement belongs to no single character. Without the catalog entry it
+  // is unknown which kind it is, so it waits for a later fetch.
   const earned = entries
     .flatMap((entry) =>
-      entry.at !== undefined && !entry.accountWide && entry.completed !== false
+      entry.at !== undefined &&
+      entry.accountWide === false &&
+      entry.completed !== false
         ? [{ ...describe(entry.id, entry.label), at: entry.at }]
         : [],
     )

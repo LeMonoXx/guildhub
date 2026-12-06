@@ -121,14 +121,16 @@ describe("mapCharacterProfile", () => {
       achievementInfo: new Map([[62012, { iconId: 136240, details }]]),
       raw: {
         achievements: {
-          recent_events: [
-            {
-              achievement: { id: 62012, name: "Journeyman Alchemist" },
-              timestamp: 1794609480000,
-            },
+          achievements: [
             {
               achievement: { id: 61994, name: "Novice Mage" },
-              timestamp: 1794609000000,
+              criteria: { is_completed: true },
+              completed_timestamp: 1794609000000,
+            },
+            {
+              achievement: { id: 62012, name: "Journeyman Alchemist" },
+              criteria: { is_completed: true },
+              completed_timestamp: 1794609480000,
             },
           ],
         },
@@ -146,7 +148,7 @@ describe("mapCharacterProfile", () => {
     ]);
   });
 
-  it("keeps only recent achievements the character earned itself", () => {
+  it("counts only achievements the character earned itself", () => {
     const profile = mapCharacterProfile({
       fallbackLevel: 1,
       iconUrl: (id) => `/api/icons/${String(id)}`,
@@ -174,6 +176,7 @@ describe("mapCharacterProfile", () => {
               completed_timestamp: 1794609000000,
             },
           ],
+          total_quantity: 3,
           recent_events: [
             {
               achievement: { id: 781, name: "Explore Stranglethorn Vale" },
@@ -183,16 +186,16 @@ describe("mapCharacterProfile", () => {
               achievement: { id: 62029, name: "Expert Tailor" },
               timestamp: 1796490780000,
             },
-            {
-              achievement: { id: 61994, name: "Novice Mage" },
-              timestamp: 1794609000000,
-            },
           ],
         },
       },
     });
     expect(profile.achievements.recent.map((a) => a.name)).toEqual([
       "Novice Mage",
+    ]);
+    expect(profile.achievements.total).toBe(1);
+    expect(profile.achievements.inProgress.map((a) => a.name)).toEqual([
+      "Explore Stranglethorn Vale",
     ]);
   });
 

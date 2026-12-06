@@ -11,6 +11,8 @@ import {
 import type { CharacterProfileData } from "../domain/profile.js";
 import type { AchievementInfo } from "./battle-net-achievement-catalog.js";
 
+const RECENT_LIMIT = 10;
+
 export function mapAchievements(
   value: unknown,
   iconUrl: (iconId: number) => string,
@@ -29,32 +31,38 @@ export function mapAchievements(
       ...optional("details", info?.details),
     };
   };
-  const progress = new Map(
-    list(achievements.achievements).map((entry) => {
-      const record = rec(entry);
-      return [int(rec(record.achievement).id), rec(record.criteria)] as const;
-    }),
-  );
-  // Forever lists what anyone on the account earned, with that character's
-  // time, among every character's recent events. Only the character's own
-  // criteria show whether it earned it, and an account-wide achievement
-  // belongs to no single character.
-  const earnedHere = (id: number) =>
-    achievementInfo?.get(id)?.accountWide !== true &&
-    progress.get(id)?.is_completed !== false;
+  const entries = list(achievements.achievements).flatMap((entry) => {
+    const record = rec(entry);
+    const achievement = rec(record.achievement);
+    const id = int(achievement.id);
+    const label = str(achievement.name);
+    if (id === undefined || !label) return [];
+    const completed = rec(record.criteria).is_completed;
+    return [
+      {
+        id,
+        label,
+        completed,
+        at: isoFromMillis(record.completed_timestamp),
+        accountWide: achievementInfo?.get(id)?.accountWide === true,
+      },
+    ];
+  });
+  // Forever stamps what anyone on the account earned onto every character of
+  // it, and counts it in their totals and recent events. Only the
+  // character's own criteria show whether it earned it, and an account-wide
+  // achievement belongs to no single character.
+  const earned = entries
+    .flatMap((entry) =>
+      entry.at !== undefined && !entry.accountWide && entry.completed !== false
+        ? [{ ...describe(entry.id, entry.label), at: entry.at }]
+        : [],
+    )
+    .sort((a, b) => b.at.localeCompare(a.at));
   return {
-    total: Math.max(0, int(achievements.total_quantity) ?? 0),
+    total: earned.length,
     points: Math.max(0, int(achievements.total_points) ?? 0),
-    recent: list(achievements.recent_events).flatMap((event) => {
-      const record = rec(event);
-      const achievement = rec(record.achievement);
-      const id = int(achievement.id);
-      const label = str(achievement.name);
-      const at = isoFromMillis(record.timestamp);
-      if (id === undefined || !label || at === undefined) return [];
-      if (!earnedHere(id)) return [];
-      return [{ ...describe(id, label), at }];
-    }),
+    recent: earned.slice(0, RECENT_LIMIT),
     categories: list(achievements.category_progress).flatMap((entry) => {
       const record = rec(entry);
       const label = name(record.category);
@@ -67,15 +75,11 @@ export function mapAchievements(
         },
       ];
     }),
-    inProgress: list(achievements.achievements).flatMap((entry) => {
-      const record = rec(entry);
-      const achievement = rec(record.achievement);
-      const id = int(achievement.id);
-      const label = str(achievement.name);
-      if (id === undefined || !label) return [];
-      if (rec(record.criteria).is_completed === true) return [];
-      if (record.completed_timestamp !== undefined) return [];
-      return [describe(id, label)];
-    }),
+    inProgress: entries.flatMap((entry) =>
+      entry.completed === true ||
+      (entry.completed === undefined && entry.at !== undefined)
+        ? []
+        : [describe(entry.id, entry.label)],
+    ),
   };
 }

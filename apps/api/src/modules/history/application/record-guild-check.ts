@@ -36,6 +36,21 @@ export type OnHistoryChanges = (
   locale: ContentLocale,
 ) => Promise<void>;
 
+/** How long Battle.net may take to list an achievement before it is too old to announce. */
+export const LATE_LISTING_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * An achievement listed for the first time can be old: one that newer ones
+ * had pushed out of the recent list, or one only now credited to the
+ * character. Those belong in the history, not in a fresh announcement.
+ */
+const announceable = (events: readonly HistoryEvent[], since: Date) =>
+  events.filter(
+    (event) =>
+      event.kind !== "achievement" ||
+      Date.parse(event.at) > since.getTime() - LATE_LISTING_MS,
+  );
+
 /** Keeps `observed` when it differs from the latest check, else confirms that one. */
 async function keep(
   { store, onChanges }: Pick<RecordGuildCheckDeps, "store" | "onChanges">,
@@ -49,7 +64,10 @@ async function keep(
   }
   if (!sameState(latest, observed)) {
     await store.append(guild, observed);
-    const events = diffChecks(latest, observed);
+    const events = announceable(
+      diffChecks(latest, observed),
+      latest.recordedAt,
+    );
     if (events.length > 0) await onChanges?.(events, observed.locale);
     return observed;
   }

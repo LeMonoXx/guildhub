@@ -54,10 +54,11 @@ const roster: RosterMember = {
 interface Progress {
   level: number;
   quests: number;
+  achievements?: { id: number; name: string; at: string }[];
 }
 
 function profile(
-  { level, quests }: Progress,
+  { level, quests, achievements = [] }: Progress,
   locale: ContentLocale = "en",
 ): MemberProfile {
   const data = emptyProfileData(level);
@@ -77,6 +78,11 @@ function profile(
           heirlooms: [],
         },
         quests: { ...data.quests, completedCount: quests },
+        achievements: {
+          ...data.achievements,
+          total: achievements.length,
+          recent: achievements,
+        },
       },
       fetchedAt: new Date(),
     },
@@ -252,6 +258,43 @@ describe("history", () => {
     progress.level = 25;
     await record(guild);
     expect(heard.sort()).toEqual(["de level", "en level"]);
+  });
+
+  it("announces a newly listed achievement only when it was earned lately", async () => {
+    const now = { value: new Date("2026-12-06T14:00:00.000Z") };
+    const progress: Progress = { level: 24, quests: 10, achievements: [] };
+    const heard: string[] = [];
+    const { record, characterHistory } = setup(
+      now,
+      progress,
+      (events, locale) => {
+        if (locale === "en")
+          heard.push(
+            ...events.flatMap((event) =>
+              event.kind === "achievement" ? [event.achievement] : [],
+            ),
+          );
+        return Promise.resolve();
+      },
+    );
+    await record(guild);
+    now.value = new Date("2026-12-06T15:00:00.000Z");
+    progress.achievements = [
+      { id: 2, name: "Explore Durotar", at: "2026-12-06T14:40:00.000Z" },
+      { id: 1, name: "Novice Rogue", at: "2026-11-20T10:00:00.000Z" },
+    ];
+    await record(guild);
+    expect(heard).toEqual(["Explore Durotar"]);
+    const character = await characterHistory({
+      guild,
+      slug: "ann-example",
+      locale: "en",
+    });
+    expect(
+      character.events.flatMap((event) =>
+        event.kind === "achievement" ? [event.achievement] : [],
+      ),
+    ).toEqual(["Explore Durotar"]);
   });
 
   it("serves each language's own checks", async () => {

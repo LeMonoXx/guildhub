@@ -146,6 +146,56 @@ describe("mapCharacterProfile", () => {
     ]);
   });
 
+  it("keeps only recent achievements the character earned itself", () => {
+    const profile = mapCharacterProfile({
+      fallbackLevel: 1,
+      iconUrl: (id) => `/api/icons/${String(id)}`,
+      itemIcons: new Map(),
+      achievementInfo: new Map([[62029, { accountWide: true }]]),
+      raw: {
+        achievements: {
+          achievements: [
+            {
+              achievement: { id: 781, name: "Explore Stranglethorn Vale" },
+              criteria: {
+                is_completed: false,
+                child_criteria: [{ amount: 0, is_completed: false }],
+              },
+              completed_timestamp: 1796509500000,
+            },
+            {
+              achievement: { id: 62029, name: "Expert Tailor" },
+              criteria: { is_completed: true },
+              completed_timestamp: 1796490780000,
+            },
+            {
+              achievement: { id: 61994, name: "Novice Mage" },
+              criteria: { is_completed: true },
+              completed_timestamp: 1794609000000,
+            },
+          ],
+          recent_events: [
+            {
+              achievement: { id: 781, name: "Explore Stranglethorn Vale" },
+              timestamp: 1796509500000,
+            },
+            {
+              achievement: { id: 62029, name: "Expert Tailor" },
+              timestamp: 1796490780000,
+            },
+            {
+              achievement: { id: 61994, name: "Novice Mage" },
+              timestamp: 1794609000000,
+            },
+          ],
+        },
+      },
+    });
+    expect(profile.achievements.recent.map((a) => a.name)).toEqual([
+      "Novice Mage",
+    ]);
+  });
+
   it("drops blank weapon speed and dps texts instead of failing the profile", () => {
     const profile = mapCharacterProfile({
       fallbackLevel: 1,

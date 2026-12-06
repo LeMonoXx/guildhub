@@ -29,6 +29,19 @@ export function mapAchievements(
       ...optional("details", info?.details),
     };
   };
+  const progress = new Map(
+    list(achievements.achievements).map((entry) => {
+      const record = rec(entry);
+      return [int(rec(record.achievement).id), rec(record.criteria)] as const;
+    }),
+  );
+  // Forever lists what anyone on the account earned, with that character's
+  // time, among every character's recent events. Only the character's own
+  // criteria show whether it earned it, and an account-wide achievement
+  // belongs to no single character.
+  const earnedHere = (id: number) =>
+    achievementInfo?.get(id)?.accountWide !== true &&
+    progress.get(id)?.is_completed !== false;
   return {
     total: Math.max(0, int(achievements.total_quantity) ?? 0),
     points: Math.max(0, int(achievements.total_points) ?? 0),
@@ -39,6 +52,7 @@ export function mapAchievements(
       const label = str(achievement.name);
       const at = isoFromMillis(record.timestamp);
       if (id === undefined || !label || at === undefined) return [];
+      if (!earnedHere(id)) return [];
       return [{ ...describe(id, label), at }];
     }),
     categories: list(achievements.category_progress).flatMap((entry) => {

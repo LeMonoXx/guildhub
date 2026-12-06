@@ -24,6 +24,7 @@ export const makeLoadGuildCrafters =
                 characterId: member.characterId,
                 slug: member.slug,
                 name: member.name,
+                surname: member.surname,
                 classId: member.classId,
               },
               professions: profile.data.professions.map((profession) => ({

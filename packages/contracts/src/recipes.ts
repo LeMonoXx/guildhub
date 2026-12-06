@@ -62,6 +62,7 @@ export const recipeCrafterSchema = z.object({
   characterId: z.string().min(1),
   slug: z.string().min(1),
   name: z.string().min(1),
+  surname: z.string().min(1),
   classId: z.string().min(1),
   skill: z.number().int().nonnegative().optional(),
 });

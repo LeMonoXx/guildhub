@@ -2,6 +2,7 @@ import type { GuildChronicleResponse } from "@guildhub/contracts";
 import {
   bySkill,
   CharacterLink,
+  FullName,
   SkillScale,
   SkillTrack,
 } from "../../../entities/character";
@@ -46,9 +47,8 @@ export function GuildCrafters({ professions }: GuildCraftersProps) {
                     <CharacterLink
                       slug={crafter.slug}
                       classId={crafter.classId}
-                      title={`${crafter.name} ${crafter.surname}`}
                     >
-                      {crafter.name}
+                      <FullName name={crafter.name} surname={crafter.surname} />
                     </CharacterLink>
                   }
                 />

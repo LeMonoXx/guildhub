@@ -108,6 +108,22 @@ describe("HistoryChanges", () => {
     );
   });
 
+  test("tells members with the same first name apart by their surname", async () => {
+    const twin: HistoryEvent = {
+      ...levelUp,
+      slug: "aria-oak",
+      surname: "Oak",
+      at: "2026-11-17T09:30:00Z",
+    };
+    const container = await renderRouted(
+      <HistoryChanges events={[levelUp, twin]} recordedChecks={3} />,
+    );
+    const names = [
+      ...container.querySelectorAll(".lane-member .character-link"),
+    ].map((link) => link.textContent);
+    expect(names.sort()).toEqual(["Aria Oak", "Aria Storm"]);
+  });
+
   test("previews a mark while pointed at and keeps the one pressed", async () => {
     const container = await renderRouted(
       <HistoryChanges events={[levelUp, explored]} recordedChecks={3} />,

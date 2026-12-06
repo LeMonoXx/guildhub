@@ -1,4 +1,5 @@
 import type { PartyMember } from "@guildhub/contracts";
+import { FullName } from "../../../entities/character";
 import { useLocale } from "../../../shared/i18n";
 import { formatRelativeTime } from "../../../shared/lib";
 import type { MemberToken } from "../model/map-layout";
@@ -40,7 +41,7 @@ export function MapToken({
         ["--order" as string]: String(order),
       }}
       aria-label={t("party.tokenLabel", {
-        name: member.name,
+        name: `${member.name} ${member.surname}`,
         level: member.level,
         area: token.place.dungeon
           ? t(`dungeon.${token.place.dungeon.key}`)
@@ -57,7 +58,7 @@ export function MapToken({
         <MemberAvatar member={member} />
         <span className="party-token-tip" aria-hidden="true">
           <strong style={{ color: `var(--class-${member.classId})` }}>
-            {member.name}
+            <FullName name={member.name} surname={member.surname} />
           </strong>
           <span>
             {t("party.level", { level: member.level })}

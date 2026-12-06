@@ -1,6 +1,7 @@
 import type { RecipeResult } from "@guildhub/contracts";
 import {
   CharacterLink,
+  FullName,
   ItemIcon,
   itemQualityColorVar,
 } from "../../../entities/character";
@@ -116,7 +117,7 @@ export function RecipeCard({ recipe, highlightStat }: RecipeCardProps) {
               {recipe.crafters.map((crafter) => (
                 <li key={crafter.characterId}>
                   <CharacterLink slug={crafter.slug} classId={crafter.classId}>
-                    {crafter.name}
+                    <FullName name={crafter.name} surname={crafter.surname} />
                   </CharacterLink>
                   {crafter.skill !== undefined && (
                     <span className="recipe-crafter-skill">

@@ -850,6 +850,10 @@
   text-decoration: underline;
 }
 
+.character-surname {
+  opacity: 0.72;
+}
+
 /* Crafters */
 .crafter-card header {
   display: flex;

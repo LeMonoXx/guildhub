@@ -38,6 +38,7 @@ export { AchievementIcon } from "./ui/achievement-icon";
 export { CharacterLink } from "./ui/character-link";
 export { ClassColoredName } from "./ui/class-colored-name";
 export { ClassMark } from "./ui/class-mark";
+export { FullName } from "./ui/full-name";
 export { HistoryChecked } from "./ui/history-checked";
 export { HistoryEventRow } from "./ui/history-event-row";
 export { HistoryName } from "./ui/history-name";

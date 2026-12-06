@@ -5,6 +5,7 @@ import type {
 } from "@guildhub/contracts";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { FullName } from "../../../entities/character";
 import { useLocale } from "../../../shared/i18n";
 import { dungeonPlace, type ZoneIndex } from "../model/map-layout";
 import type { MapSpotlight } from "../model/map-scene";
@@ -153,7 +154,9 @@ function MemberCaption({
   return (
     <>
       <p className="party-caption-eyebrow">{t("party.caption.member")}</p>
-      <h3 style={{ color: `var(--class-${member.classId})` }}>{member.name}</h3>
+      <h3 style={{ color: `var(--class-${member.classId})` }}>
+        <FullName name={member.name} surname={member.surname} />
+      </h3>
       <p className="muted">
         {[t("party.level", { level: member.level }), member.focus?.area]
           .filter(Boolean)

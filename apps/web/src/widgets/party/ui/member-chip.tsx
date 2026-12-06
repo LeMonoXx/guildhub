@@ -1,5 +1,5 @@
 import type { PartyMember } from "@guildhub/contracts";
-import { CharacterLink } from "../../../entities/character";
+import { CharacterLink, FullName } from "../../../entities/character";
 import { MemberAvatar } from "./member-avatar";
 
 interface MemberChipProps {
@@ -11,12 +11,8 @@ export function MemberChip({ member, highlighted = false }: MemberChipProps) {
   return (
     <span className="party-chip" data-highlighted={highlighted}>
       <MemberAvatar member={member} />
-      <CharacterLink
-        slug={member.slug}
-        classId={member.classId}
-        title={`${member.name} ${member.surname}`}
-      >
-        {member.name}
+      <CharacterLink slug={member.slug} classId={member.classId}>
+        <FullName name={member.name} surname={member.surname} />
       </CharacterLink>
     </span>
   );

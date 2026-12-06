@@ -1,5 +1,5 @@
 import type { GuildChronicleResponse } from "@guildhub/contracts";
-import { CharacterLink } from "../../../entities/character";
+import { CharacterLink, FullName } from "../../../entities/character";
 import { useLocale } from "../../../shared/i18n";
 import { CountUp, Reveal } from "../../../shared/ui";
 
@@ -36,12 +36,8 @@ export function GuildBestiary({ bestiary }: GuildBestiaryProps) {
               {entry.slayers.map((slayer, slayerIndex) => (
                 <span key={slayer.slug}>
                   {slayerIndex > 0 ? ", " : ""}
-                  <CharacterLink
-                    slug={slayer.slug}
-                    classId={slayer.classId}
-                    title={`${slayer.name} ${slayer.surname}`}
-                  >
-                    {slayer.name}
+                  <CharacterLink slug={slayer.slug} classId={slayer.classId}>
+                    <FullName name={slayer.name} surname={slayer.surname} />
                   </CharacterLink>
                 </span>
               ))}

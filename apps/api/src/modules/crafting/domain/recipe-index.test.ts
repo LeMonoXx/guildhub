@@ -72,6 +72,7 @@ const monox: CrafterProfile = {
     characterId: "1",
     slug: "monox-belvar",
     name: "Monox",
+    surname: "Belvar",
     classId: "9",
   },
   professions: [
@@ -88,6 +89,7 @@ const silence: CrafterProfile = {
     characterId: "2",
     slug: "silence-belvar",
     name: "Silence",
+    surname: "Belvar",
     classId: "5",
   },
   professions: [{ id: 197, skill: 120, recipes: ["Brown Linen Cloak"] }],

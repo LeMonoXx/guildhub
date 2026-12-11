@@ -52,7 +52,7 @@ Only `web` is reachable, through the host's Traefik. No GuildHub container publi
 
 The worker keeps one baker process (`serve` mode) and hands it one bake at a time. Only the first bake of a run pays for opening Blizzard's CDN indexes and tables; the next ones take seconds. After two idle minutes the worker closes the baker, which gives its memory back. Opening a Blizzard build reads about five million CDN index entries and peaks near 1 GB; the `baker-cache` volume makes later openings far cheaper. `DOTNET_GCHeapHardLimit` in the compose file lets .NET use swap for that peak, because .NET otherwise sizes its heap from physical RAM only. On first start, when `looks/fixed/look.json` is missing, the worker bakes the fixed look before it takes jobs.
 
-Once a day (11:17 in `HISTORY_TIME_ZONE`) and at startup, the worker asks the baker for the current game build. `prebake.json` in the baker cache remembers the playable races and the last build whose every body is baked; for that build the check ends there, without Battle.net and without opening the game data. Only a new build makes the worker ask Battle.net for the playable races again and prebake each race and sex: body, every appearance texture, and the lineup animations, one body after another, with real looks going first. A marker per body under `builds/<build>/v<version>/prebake/` skips bodies an interrupted run already finished. A build counts as complete only when every body baked; otherwise the next day's run continues. If Battle.net is down at a new build, the worker bakes with the races it already knows and asks again the next day. A first prebake of a build takes a while on a small host and holds the baker's memory peak for that time. After the bodies the worker bakes every member's look for the new build and only then switches `current.json`, logging `game build published`; until then the site shows the old build.
+Once a day (11:17 in `HISTORY_TIME_ZONE`) and at startup, the worker asks the baker for the current game build. After that run has the site on the current build, it rebakes the fixed look when that look still names an older build and then deletes every other build directory, together with the look folders that pointed at it. A build stays when the fixed look, a boss manifest, or an unfinished look still names it. `prebake.json` in the baker cache remembers the playable races and the last build whose every body is baked; for that build the check ends there, without Battle.net and without opening the game data. Only a new build makes the worker ask Battle.net for the playable races again and prebake each race and sex: body, every appearance texture, and the lineup animations, one body after another, with real looks going first. A marker per body under `builds/<build>/v<version>/prebake/` skips bodies an interrupted run already finished. A build counts as complete only when every body baked; otherwise the next day's run continues. If Battle.net is down at a new build, the worker bakes with the races it already knows and asks again the next day. A first prebake of a build takes a while on a small host and holds the baker's memory peak for that time. After the bodies the worker bakes every member's look for the new build and only then switches `current.json`, logging `game build published`; until then the site shows the old build.
 
 With `DISCORD_WEBHOOK_URL` set in `app.env`, each hourly history check that finds a new state also posts its milestones to that Discord channel, in `DISCORD_LOCALE`: a member reaching the level cap, a profession crossing 150, 225, or 300, reputation reaching Revered or Exalted, and new achievements. Each post shows the member on the left and a picture of what happened on the right: the level trophy, the profession, a handshake for the reputation, or the achievement's icon. An achievement Battle.net counts before it lists it is posted once it is named. Up to ten go in one message, each message its own job on the `announce-celebrations` queue. A refused post is retried with backoff for a few hours; the check itself is kept either way. Restart the worker after changing either variable.
 
@@ -173,6 +173,18 @@ fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
 echo 'vm.swappiness=10' > /etc/sysctl.d/99-swappiness.conf && sysctl -p /etc/sysctl.d/99-swappiness.conf
 ```
+
+### 3.8 Logs on a small disk
+
+Cap the host journal so it cannot fill the disk:
+
+```bash
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nSystemMaxUse=200M\n' > /etc/systemd/journald.conf.d/size.conf
+systemctl restart systemd-journald
+```
+
+GuildHub's own containers already keep three 10 MB json logs. The host proxy needs the same limit on its compose service (`max-size: 10m`, `max-file: 3`); a proxy that only logs to stdout otherwise grows one file without bound. Recreate that container after adding the limit.
 
 ## 4. Battle.net client
 

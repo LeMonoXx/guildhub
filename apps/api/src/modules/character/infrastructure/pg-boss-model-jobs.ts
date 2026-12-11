@@ -7,6 +7,7 @@ import type {
   BakeLook,
   LookRebakeSummary,
   makeEnsureBosses,
+  makeEnsureFixedLook,
   makePrebakeBodies,
   makeRebakeLooks,
   PrebakeSummary,
@@ -32,6 +33,11 @@ export interface ModelJobs {
   readonly prebakeBodies: ReturnType<typeof makePrebakeBodies>;
   readonly rebakeLooks: ReturnType<typeof makeRebakeLooks>;
   readonly ensureBosses: ReturnType<typeof makeEnsureBosses>;
+  readonly ensureFixedLook: ReturnType<typeof makeEnsureFixedLook>;
+  readonly retireOldBuilds: () => Promise<{
+    readonly removedBuilds: readonly string[];
+    readonly removedLooks: number;
+  }>;
   /** True once the worker shuts down; a prebake ends between bodies or looks. */
   readonly stopping: () => boolean;
   readonly timeZone: string;
@@ -80,11 +86,25 @@ export async function registerModelJobs(
       throw new Error(`playable races unavailable: ${summary.error.code}`);
     }
     logBodies(jobs.log, summary.value);
-    logLooks(jobs.log, await jobs.rebakeLooks(jobs.stopping));
+    const looks = await jobs.rebakeLooks(jobs.stopping);
+    logLooks(jobs.log, looks);
     jobs.log.info(
       { module: "baker", ...(await jobs.ensureBosses()) },
       "dungeon bosses ready",
     );
+    if (!looks.current && !looks.published) return;
+    const fixed = await jobs.ensureFixedLook("stale");
+    if (fixed === "baked")
+      jobs.log.info(
+        { module: "baker", build: looks.build },
+        "fixed look baked",
+      );
+    const retired = await jobs.retireOldBuilds();
+    if (retired.removedBuilds.length > 0 || retired.removedLooks > 0)
+      jobs.log.info(
+        { module: "baker", build: looks.build, ...retired },
+        "old game builds removed",
+      );
   });
   await boss.schedule(PREBAKE_QUEUE, DAILY, {}, { tz: jobs.timeZone });
   await boss.send(PREBAKE_QUEUE, {});

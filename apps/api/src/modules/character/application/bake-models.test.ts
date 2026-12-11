@@ -91,7 +91,7 @@ describe("bake models", () => {
     expect(finished).toBe(1);
   });
 
-  it("bakes the fixed look only when it is missing", async () => {
+  it("bakes the fixed look when it is missing or still shows an older build", async () => {
     let bakes = 0;
     const counting = baker({
       bakeFixedLook: () => {
@@ -103,13 +103,27 @@ describe("bake models", () => {
       ({
         hasLook: () => Promise.resolve(present),
       }) as unknown as ModelAssetStore;
+    const ensure = makeEnsureFixedLook({
+      assets: assets(true),
+      baker: counting,
+      recordedBuild: () => Promise.resolve("1.0"),
+    });
+    expect(await ensure()).toBe("present");
+    expect(await ensure("stale")).toBe("baked");
     expect(
-      await makeEnsureFixedLook({ assets: assets(true), baker: counting })(),
-    ).toBe("present");
-    expect(
-      await makeEnsureFixedLook({ assets: assets(false), baker: counting })(),
+      await makeEnsureFixedLook({
+        assets: assets(false),
+        baker: counting,
+      })(),
     ).toBe("baked");
-    expect(bakes).toBe(1);
+    expect(
+      await makeEnsureFixedLook({
+        assets: assets(true),
+        baker: counting,
+        recordedBuild: () => Promise.resolve("2.0"),
+      })("stale"),
+    ).toBe("present");
+    expect(bakes).toBe(2);
   });
 
   it("bakes the world map only when its atlas is missing", async () => {

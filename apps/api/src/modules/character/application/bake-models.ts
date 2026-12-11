@@ -39,9 +39,22 @@ export const makeBakeLook =
 
 /** Characters without a baked look of their own stand in the fixed look. */
 export const makeEnsureFixedLook =
-  (deps: { readonly assets: ModelAssetStore; readonly baker: ModelBaker }) =>
-  async (): Promise<"present" | "baked"> => {
-    if (await deps.assets.hasLook(FIXED_LOOK)) return "present";
+  (deps: {
+    readonly assets: ModelAssetStore;
+    readonly baker: ModelBaker;
+    /** The build written in the fixed look; absent when that look was never baked. */
+    readonly recordedBuild?: () => Promise<string | undefined>;
+  }) =>
+  async (
+    when: "missing" | "stale" = "missing",
+  ): Promise<"present" | "baked"> => {
+    const recorded =
+      when === "stale" ? await deps.recordedBuild?.() : undefined;
+    const onCurrentBuild =
+      recorded !== undefined && recorded === (await deps.baker.currentBuild());
+    const alreadyThere =
+      when === "missing" && (await deps.assets.hasLook(FIXED_LOOK));
+    if (onCurrentBuild || alreadyThere) return "present";
     await deps.baker.bakeFixedLook();
     return "baked";
   };

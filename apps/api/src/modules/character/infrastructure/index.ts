@@ -6,8 +6,10 @@ export { makeBattleNetPlayableRaceSource } from "./battle-net-playable-races.js"
 export { makeDrizzleCharacterCache } from "./drizzle-character-cache.js";
 export { makeDrizzleCharacterProfileCache } from "./drizzle-character-profile-cache.js";
 export {
+  fixedLookBuild,
   makeFilesystemModelAssetStore,
   makeFilesystemWorldMapAssets,
+  retireOldBuilds,
 } from "./filesystem-model-asset-store.js";
 export { makeHttpCharacterMediaGateway } from "./http-character-media-gateway.js";
 export { makeFilePrebakeLedger } from "./file-prebake-ledger.js";

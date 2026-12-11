@@ -46,7 +46,7 @@
   "devDependencies": {
     "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "catalog:",
-    "drizzle-kit": "1.0.0-rc.5",
+    "drizzle-kit": "1.0.0-rc.6",
     "tsx": "^4.23.15",
     "typescript": "catalog:",
     "vitest": "catalog:"

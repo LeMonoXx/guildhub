@@ -36,7 +36,7 @@
     "@opentelemetry/instrumentation-pino": "0.72.1",
     "@opentelemetry/sdk-metrics": "3.1.2",
     "@opentelemetry/sdk-node": "0.302.0",
-    "drizzle-orm": "1.0.0-rc.5",
+    "drizzle-orm": "1.0.0-rc.6",
     "hono": "^4.13.23",
     "pg-boss": "^12.41.0",
     "pino": "^10.4.0",
